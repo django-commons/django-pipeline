@@ -6,8 +6,8 @@
 Release Notes
 =============
 
-4.2.0
-=====
+4.2.0 (2026-12-04)
+==================
 
 * Moved the project from Jazzband to Django Commons.
 
