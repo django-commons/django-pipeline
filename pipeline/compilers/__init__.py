@@ -64,7 +64,7 @@ class CompilerBase:
         self.verbose = verbose
         self.storage = storage
 
-    def match_file(self, filename):
+    def match_file(self, path):
         raise NotImplementedError
 
     def compile_file(self, infile, outfile, outdated=False, force=False):

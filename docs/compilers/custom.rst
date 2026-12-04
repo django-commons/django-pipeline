@@ -22,8 +22,8 @@ A custom compiler for an imaginary compiler called jam:
     class JamCompiler(CompilerBase):
         output_extension = "js"
 
-        def match_file(self, filename):
-            return filename.endswith(".jam")
+        def match_file(self, path):
+            return path.endswith(".jam")
 
         def compile_file(self, infile, outfile, outdated=False, force=False):
             if not outdated and not force:
