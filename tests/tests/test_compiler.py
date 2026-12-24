@@ -305,3 +305,42 @@ class CompilerImplementation(TestCase):
             "pipeline/compilers/livescript/input.ls",
             "pipeline/compilers/livescript/expected.js",
         )
+
+    def test_execute_command_prefers_stdout_captured_dir_for_temp_file(self):
+        import os
+        from unittest.mock import MagicMock, patch
+
+        subproc_compiler = SubProcessCompiler(
+            verbose=False, storage=staticfiles_storage
+        )
+        fake_proc = MagicMock(returncode=0)
+        fake_proc.communicate.return_value = (b"", b"")
+        fake_tmp = MagicMock(name="/out/tmpfile")
+        fake_tmp.__enter__.return_value = fake_tmp
+        fake_tmp.__exit__.return_value = False
+        fake_tmp.name = "/out/tmpfile"
+
+        with (
+            patch(
+                "pipeline.compilers.NamedTemporaryFile", return_value=fake_tmp
+            ) as mock_tmp,
+            patch("pipeline.compilers.subprocess.Popen", return_value=fake_proc),
+            patch("pipeline.compilers.shutil.move"),
+            patch("pipeline.compilers.os.remove"),
+        ):
+            subproc_compiler.execute_command(
+                ("echo", "hi"),
+                cwd="/readonly/src",
+                stdout_captured="/writable/out/file.css",
+            )
+            self.assertEqual(
+                mock_tmp.call_args.kwargs["dir"],
+                os.path.dirname("/writable/out/file.css"),
+            )
+
+            subproc_compiler.execute_command(
+                ("echo", "hi"),
+                cwd="/fallback/src",
+                stdout_captured=None,
+            )
+            self.assertEqual(mock_tmp.call_args.kwargs["dir"], "/fallback/src")
