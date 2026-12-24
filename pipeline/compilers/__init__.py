@@ -126,7 +126,7 @@ class SubProcessCompiler(CompilerBase):
         try:
             # We always catch stdout in a file, but we may not have a use for it.
             temp_file_container = (
-                cwd or os.path.dirname(stdout_captured or "") or os.getcwd()
+                os.path.dirname(stdout_captured or "") or cwd or os.getcwd()
             )
             with NamedTemporaryFile(
                 "wb", delete=False, dir=temp_file_container
