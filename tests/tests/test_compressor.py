@@ -280,6 +280,25 @@ class CompressorTest(TestCase):
             "/*@ sourceURL=../pipeline/js/sourcemap8.js.map  */\n",
         )
 
+    def test_concatenate_js_preserves_eval_and_scheme_sourcemap_urls(self) -> None:
+        from unittest.mock import patch
+
+        js_content = (
+            'eval("return range;\\n}\\n//# sourceMappingURL=index.js.map'
+            '\\n\\n//# sourceURL=webpack://indigo/./node_modules/pkg/lib/index.js?");\n'
+            "//# sourceURL=webpack://indigo/./src/index.js\n"
+            "//# sourceMappingURL=file:///tmp/app.js.map\n"
+        )
+        with patch.object(self.compressor, "read_text", return_value=js_content):
+            output = self.compressor.concatenate(
+                ["pipeline/js/eval_sourcemap.js"],
+                file_sep=";",
+                output_filename="js/bundle.js",
+                rewrite_path_re=JS_REWRITE_PATH_RE,
+            )
+
+        self.assertEqual(output, js_content)
+
     def test_concatenate_without_rewrite_path_re(self) -> None:
         message = (
             "Compressor.concatenate() was called without passing "

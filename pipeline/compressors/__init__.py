@@ -44,6 +44,7 @@ _CSS_URL_REWRITE_PATH_RE_STR = r"""
 #
 # Verbose and documented, to ease future maintenance.
 _SOURCEMAP_REWRITE_PATH_RE_STR = r"""
+    ^[ \t]*
     (?P<sourcemap_prefix>
       /(?:/|(?P<sourcemap_mlcomment>\*))  # Opening comment (`//#`, `//@`,
       [#@]\s+                             # `/*@`, `/*#`).
@@ -68,7 +69,7 @@ JS_REWRITE_PATH_RE = re.compile(_SOURCEMAP_REWRITE_PATH_RE_STR, re.VERBOSE | re.
 
 
 URL_REPLACER = re.compile(r"""url\(__EMBED__(.+?)(\?\d+)?\)""")
-NON_REWRITABLE_URL = re.compile(r"^(#|http:|https:|data:|//)")
+NON_REWRITABLE_URL = re.compile(r"^(#|[a-zA-Z][a-zA-Z0-9+.-]*:|//)")
 
 DEFAULT_TEMPLATE_FUNC = "template"
 TEMPLATE_FUNC = r"""var template = function(str){var fn = new Function('obj', 'var __p=[],print=function(){__p.push.apply(__p,arguments);};with(obj||{}){__p.push(\''+str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/<%=([\s\S]+?)%>/g,function(match,code){return "',"+code.replace(/\\'/g, "'")+",'";}).replace(/<%([\s\S]+?)%>/g,function(match,code){return "');"+code.replace(/\\'/g, "'").replace(/[\r\n\t]/g,' ')+"__p.push('";}).replace(/\r/g,'\\r').replace(/\n/g,'\\n').replace(/\t/g,'\\t')+"');}return __p.join('');");return fn;};"""
