@@ -120,6 +120,18 @@ class CompressorTest(TestCase):
             f"""window.JST = window.JST || {{}};\n{TEMPLATE_FUNC}\nwindow.JST[\'video_detail\'] = template(\'<div class="video">\\n <video src="<%= src %>" />\\n <div class="caption">\\n  <%= description %>\\n </div>\\n</div>\');\nwindow.JST[\'photo_detail\'] = template(\'<div class="photo">\\n <img src="<%= src %>" />\\n <div class="caption">\\n  <%= caption %> by <%= author %>\\n </div>\\n</div>\');\n""",
         )
 
+    def test_compile_templates_escapes_backslashes(self):
+        templates = self.compressor.compile_templates(
+            [_("pipeline/templates/photo/escaped.jst")]
+        )
+        self.assertEqual(
+            templates,
+            f"""window.JST = window.JST || {{}};
+{TEMPLATE_FUNC}
+window.JST['escaped'] = template('<p>\\\\d+\\\\s</p>\\n<p>C:\\\\temp</p>');
+""",
+        )
+
     def test_embeddable(self):
         self.assertFalse(
             self.compressor.embeddable(_("pipeline/images/sprite.png"), None)
