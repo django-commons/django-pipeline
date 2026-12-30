@@ -165,6 +165,7 @@ class Compressor:
         base_path = self.base_path(paths)
         for path in paths:
             contents = self.read_text(path)
+            contents = contents.replace("\\", "\\\\")
             contents = re.sub("\r?\n", "\\\\n", contents)
             contents = re.sub("'", "\\'", contents)
             name = self.template_name(path, base_path)
